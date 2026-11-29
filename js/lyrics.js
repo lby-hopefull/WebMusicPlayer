@@ -64,6 +64,12 @@ function parseLyrics(lyricText) {
     const lastTag = matches[matches.length - 1][0];
     const contentWithoutTags = rawLine.replace(/\[.*?\]/g, '').trim();
     const isChineseOnly = /^[\u4e00-\u9fa5\s，。？！、：""''（）]+$/.test(contentWithoutTags);
+    // range 判据用的宽口径：只要求「含汉字」，不要求整行都在白名单字符内。
+    // 白名单过于严格，实际译文里常见破折号（烈火正燃，我们—）、夹带的英文
+    // （Baby, 你还没醒悟？ / …危险三倍数，ohhh！）、中文全角引号（正则里写成了
+    // 半角 ""''），这些都会让整行掉出候选、被当成正文另起一行，与原文行起点重合，
+    // 原行的逐字高亮被顶掉。single 形态没有「覆盖前置行」这道守卫，仍用严格判据。
+    const hasChinese = /[\u4e00-\u9fa5]/.test(contentWithoutTags);
     const firstTime = parseTimeToSeconds(firstTag);
     const lastTime = parseTimeToSeconds(lastTag);
 
@@ -84,7 +90,7 @@ function parseLyrics(lyricText) {
     if (contentWithoutTags) {
       if (matches.length > 1 && firstTag === lastTag && textSlots.length <= 1) candKind = 'dup';
       else if (matches.length === 1 && isChineseOnly) candKind = 'single';
-      else if (matches.length === 2 && firstTag !== lastTag && textSlots.length <= 1 && isChineseOnly) candKind = 'range';
+      else if (matches.length === 2 && firstTag !== lastTag && textSlots.length <= 1 && hasChinese) candKind = 'range';
     }
     
     // ---- 正文行 ----
