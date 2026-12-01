@@ -39,6 +39,10 @@
   
   // 加载歌词延迟
   await loadLyricDelay();
+
+  // 液态玻璃：先读设置，再初始化渲染器（是否开启、各项参数都取自设置）
+  await LiquidGlass.loadSettings();
+  LiquidGlass.init();
   
   try {
     const response = await fetch('/music_list');

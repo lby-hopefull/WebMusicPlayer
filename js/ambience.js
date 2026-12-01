@@ -14,6 +14,8 @@ function applyAmbientColors(palette) {
   if (!colors.length) {
     // 交给 CSS 隐藏：初始与切到无封面曲目时都回到纯主题底色
     if (layer) layer.classList.add('is-empty');
+    // 液态玻璃以色斑为背景纹理，色斑变化后需要重画
+    if (window.LiquidGlass) LiquidGlass.invalidate();
     return;
   }
 
@@ -24,6 +26,7 @@ function applyAmbientColors(palette) {
     root.style.setProperty(`--ambient-${i + 1}`, `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`);
   });
   if (layer) layer.classList.remove('is-empty');
+  if (window.LiquidGlass) LiquidGlass.invalidate();
 }
 
 function extractAmbientFrom(img) {

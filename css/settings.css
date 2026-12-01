@@ -146,6 +146,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 滑块控件：range + 当前值（液态玻璃参数等「连续量」设置）。
+   滑块沿用全站 range 样式，已调整比例由 syncRangeFill 写入 --fill-ratio */
+.slider-control {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-width: 220px;
+}
+
+.slider-control input[type="range"] {
+  width: 160px;
+  flex: 1 1 auto;
+}
+
+.slider-control .slider-value {
+  /* 预留 4 字符：数值与「不限」等文字切替时容器不抖 */
+  min-width: 4ch;
+  text-align: right;
+  color: var(--color-primary);
+  font-size: var(--font-size-base);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 开关关闭时滑块随之禁用：变淡并失去手型，取值也退到禁用色 */
+.slider-control input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.slider-control:has(input:disabled) .slider-value {
+  color: var(--color-text-disabled);
+}
+
 /* 主题选择器 */
 .theme-selector {
   position: relative;
@@ -241,6 +274,10 @@
   }
 
   .theme-selector {
+    width: 100%;
+  }
+
+  .slider-control {
     width: 100%;
   }
 

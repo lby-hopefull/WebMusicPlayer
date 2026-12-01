@@ -36,6 +36,19 @@ document.getElementById('coverLyricToggle').addEventListener('click', () => togg
 document.getElementById('lyricDelayMinus').addEventListener('click', () => adjustLyricDelay(-0.05));
 document.getElementById('lyricDelayPlus').addEventListener('click', () => adjustLyricDelay(0.05));
 
+// ---- 液态玻璃 ----
+// 设置项与 LiquidGlass.settings 的键同名：id 去掉 lg 前缀即键名（lgBlur → blur）。
+// 滑块拖动中实时预览（input 不落库），松手后落库（change）；开关切换即落库
+document.getElementById('lgEnabled').addEventListener('change', function() {
+  LiquidGlass.updateSetting({ enabled: this.checked }, true);
+});
+['lgBlur', 'lgEdge', 'lgMax'].forEach(id => {
+  const input = document.getElementById(id);
+  const key = id.slice(2).toLowerCase();
+  input.addEventListener('input', () => LiquidGlass.updateSetting({ [key]: Number(input.value) }, false));
+  input.addEventListener('change', () => LiquidGlass.updateSetting({ [key]: Number(input.value) }, true));
+});
+
 // ---- 歌单页 ----
 document.getElementById('createListBtn').addEventListener('click', () => createList());
 document.getElementById('confirmAddSongsBtn').addEventListener('click', () => confirmAddSongs());
