@@ -174,9 +174,6 @@
     --color-text-primary: #e0e0e0;
     --color-border: #404040;
     --color-border-light: #3a3a3a;
-    /* 深色背景上要「更亮」才算高亮：未唱段压暗，已唱段用更亮的蓝 */
-    --lyric-unsung: #7a7a7a;
-    --lyric-sung: #1976D2;
     --color-primary-light: #1E3A8A;
     /* 深色主题：半透明背景取白，混合基准取黑 */
     --surface-1: rgba(255, 255, 255, var(--surface-1-alpha));
@@ -198,9 +195,6 @@ html[data-theme="dark"] {
   --color-text-primary: #e0e0e0;
   --color-border: #404040;
   --color-border-light: #3a3a3a;
-  /* 深色背景上要「更亮」才算高亮：未唱段压暗，已唱段用更亮的蓝 */
-  --lyric-unsung: #7a7a7a;
-  --lyric-sung: #1976D2;
   --color-primary-light: #1E3A8A;
   /* 深色主题：半透明背景取白，混合基准取黑 */
   --surface-1: rgba(255, 255, 255, var(--surface-1-alpha));
@@ -221,11 +215,6 @@ html[data-theme="light"] {
   --color-text-primary: #333;
   --color-border: #ddd;
   --color-border-light: #eee;
-  /* 浅色背景上「更深更艳」才算高亮。这里必须显式写一遍：
-     @media (prefers-color-scheme: dark) 里的深色取值在系统深色时会生效，
-     若此处不复位，应用切到浅色主题后歌词仍会沿用深色那套 */
-  --lyric-unsung: var(--color-text-primary);
-  --lyric-sung: var(--color-primary);
   --color-primary-light: #BBDEFB;
   /* 浅色主题：半透明背景取黑，混合基准取白；同样要复位，理由同上 */
   --surface-1: rgba(0, 0, 0, var(--surface-1-alpha));
@@ -234,16 +223,4 @@ html[data-theme="light"] {
   --surface-4: rgba(0, 0, 0, var(--surface-4-alpha));
   --surface-border: rgba(0, 0, 0, 0.08);
   --ambient-mix: #ffffff;
-}
-
-/* 浅色模式下的歌词对比度改进 */
-/* 只作用于「非当前行」：当前行由 --lyric-sung / --lyric-unsung 决定，
-   否则会盖掉 .lyric-line.active 的高亮色。取值全部来自动态灰阶令牌。 */
-html[data-theme="light"] .lyric-line-container:not(.active-line) .lyric-word-bg,
-html[data-theme="light"] .lyric-line-container:not(.active-line) .lyric-line {
-  color: var(--color-text-secondary);
-}
-
-html[data-theme="light"] .lyric-line-container:not(.active-line) .lyric-translate {
-  color: var(--color-text-tertiary);
 }

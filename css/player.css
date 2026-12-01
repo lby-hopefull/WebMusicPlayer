@@ -517,6 +517,12 @@ input[type="range"]::-moz-range-thumb {
 /* 行状态一律由 class 表达：JS 不再逐帧改写 style.transform / style.opacity，
    样式重算只在换行时发生一次，行内推进只影响当前这一个字 */
 
+/* 配色按「已播放 / 未播放」两态着色，取值见 variables.css 的 --lyric-sung / --lyric-unsung：
+   未播放 —— 还没唱到的行，以及当前行里尚未唱到的字；
+   已播放 —— 当前行已唱到的字（.lyric-word-fg / .lyric-line.active）、
+             以及已经唱完的行（.sung-line，由 lyrics.js 在换行时写入）。
+   两态都不使用主色，深浅主题由令牌自行反转 */
+
 /* 歌词尺寸变量 */
 :root {
   --lyric-font-size: var(--font-size-2xl);
@@ -555,9 +561,11 @@ input[type="range"]::-moz-range-thumb {
   font-weight: var(--font-weight-bold);
 }
 
-.lyric-line-container.active-line .lyric-word-bg {
-  /* 当前行里「还没唱到」的字 */
-  color: var(--lyric-unsung);
+/* 已唱完的行：整行归入「已播放」色（整行歌词形态由此规则着色；
+   逐字形态的行已被 fg 层铺满，由 .lyric-word-fg 的颜色决定） */
+.lyric-line-container.sung-line .lyric-word-bg,
+.lyric-line-container.sung-line .lyric-line {
+  color: var(--lyric-sung);
 }
 
 /* 原文容器 */
@@ -579,7 +587,8 @@ input[type="range"]::-moz-range-thumb {
 
 .lyric-word-bg {
   display: inline-block;
-  color: var(--color-text-tertiary);
+  /* 未播放色：还没唱到的行，以及当前行里尚未唱到的字 */
+  color: var(--lyric-unsung);
   /* 隐藏被高亮 fg 层覆盖的已唱部分，只露出未唱部分；与 fg 宽度共用 wrapper 上的
      --fill，由 rAF 逐帧同步推进，灰/彩边界平滑衔接（不加 transition 以免两层错步） */
   clip-path: inset(0 0 0 calc(var(--fill, 0) * 100%));
@@ -589,7 +598,7 @@ input[type="range"]::-moz-range-thumb {
   position: absolute;
   left: 0;
   top: 0;
-  /* 已唱到的部分：强调色随主题取值（深色底上更亮） */
+  /* 已唱到的部分：已播放色（文字主色，深浅主题各自反转） */
   color: var(--lyric-sung);
   overflow: hidden;
   white-space: nowrap;
@@ -602,7 +611,8 @@ input[type="range"]::-moz-range-thumb {
 .lyric-line {
   font-size: var(--lyric-font-size);
   line-height: var(--lyric-line-height);
-  color: var(--color-text-tertiary);
+  /* 未播放色（还没唱到的行）；唱完后由 .sung-line 规则转为已播放色 */
+  color: var(--lyric-unsung);
   text-align: center;
   /* 字重不做过渡：加粗会改变折行，过渡期间文字反复重排，表现为抖动 */
   transition: color var(--transition-base),
@@ -610,7 +620,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .lyric-line.active {
-  /* 整行歌词（非逐字渲染）的当前行同样用「已唱」强调色；字重由行容器统一给出 */
+  /* 整行歌词（非逐字渲染）的当前行同样用「已播放」色；字重由行容器统一给出 */
   color: var(--lyric-sung);
   transform: scale(1.05);
 }

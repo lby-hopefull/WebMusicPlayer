@@ -64,11 +64,12 @@
   /* 背景色斑的混合基准：浅色主题与白混合、深色主题与黑混合 */
   --ambient-mix: #ffffff;
 
-  /* 歌词：当前行里「已唱 / 未唱」两段的文字颜色。
-     强调方向随主题反转 —— 浅色背景上「更深更艳」才醒目，
-     深色背景上则是「更亮更艳」，因此两套取值分开给 */
-  --lyric-sung: var(--color-primary);
-  --lyric-unsung: var(--color-text-primary);
+  /* 歌词：按「已播放 / 未播放」两态着色，不再用主色。
+     已播放（当前行已唱到的字、唱过的整行）用文字主色 —— 浅色主题下是深色，
+     深色主题下是亮色；未播放由主文字色与底色混出更浅（深色主题下更暗）的一档。
+     两者都从动态灰阶推导，随主题自动反转 */
+  --lyric-sung: var(--color-text-primary);
+  --lyric-unsung: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-bg-secondary));
 
   /* 状态色 */
   --color-backdrop: rgba(0, 0, 0, 0.45);
