@@ -28,7 +28,7 @@
 | 本地导入 | 选择本地文件夹后自动识别音频文件并加入曲库 |
 | 统计分析 | 记录每首歌曲的播放次数，支持按热度查看 |
 | 数据管理 | 清除全部缓存、删除单曲缓存，或将歌曲从所有列表中移除 |
-| 外观 | 浅色与深色主题；背景色斑取自当前封面主色 |
+| 外观 | 浅色与深色主题；背景色斑取自当前封面主色；歌词按「已播放 / 未播放」两态用中性色显示；导航胶囊、下拉面板与对话框可用 WebGL 液态玻璃（边缘折射） |
 
 ### 界面与布局
 
@@ -65,12 +65,26 @@
 浅色与深色主题的实际色值在 `css/responsive.css` 的主题区块中覆盖，
 半透明底分别取黑与白，混合基准 `--ambient-mix` 同理。
 
+液态玻璃另有四项参数，在「设置 → 液态玻璃」中调整并存入 `setting/liquidGlass`：
+
+| 参数 | 默认值 | 范围 | 作用 |
+| :--- | :--- | :--- | :--- |
+| 启用液态玻璃 | 开 | 开 / 关 | 关闭或浏览器不支持 WebGL 时回到毛玻璃 |
+| 模糊半径 | `12` | 0–64 px | 玻璃中心对背景的模糊程度 |
+| 折射范围 | `0.85` | 0–1 | 折射带占圆角半径的比例，越大折射带越宽 |
+| 折射强度 | `0` | 0–400 px | 边缘把背景拉进来的最大距离，0 表示不限制 |
+
+浏览器无法把 DOM 画面直接交给 WebGL，因此玻璃取样的背景是 `#ambient` 色斑按同一组参数
+重绘出的纹理（位置、颜色、混合比例均与页面一致）；页面上滚动的文字与封面不参与折射。
+实现见 `js/liquid-glass.js` 与 `css/liquid-glass.css`，移植自 liquid-glass-webgl（MIT）。
+
 ### 技术栈
 
 - 核心：HTML5、JavaScript（ES6+），无需构建步骤
 - 依赖库：
   - jsmediatags：读取 ID3、MP4 等音频标签，提供封面、歌手与专辑
-  - ColorThief：从封面提取关键色，驱动背景色斑
+  - ColorThief：从封面提取关键色，驱动背景色斑与液态玻璃的背景纹理
+  - liquid-glass-webgl：WebGL 模糊与边缘折射着色器，已改写为原生 JS（见 NOTICE.md）
   - Bootstrap Icons：界面图标来源，sprite 内联于 `music.html`
 - 存储：IndexedDB，直接使用浏览器原生接口
 - 样式：原生 CSS3，Flexbox 布局，不依赖第三方 UI 框架
@@ -95,11 +109,15 @@
 
 - 下拉选择框的控件外观由样式表自绘；展开后的选项面板由操作系统绘制，
   样式表无法改写，仅能通过 `color-scheme` 使其配色跟随主题。
+- 液态玻璃需要 WebGL；不支持时自动回退到毛玻璃。玻璃取样的背景是页面色斑的重绘纹理，
+  文字与封面等 DOM 内容不参与折射。
+- 低性能设备上可关闭液态玻璃（设置页开关），改由浏览器合成层承担毛玻璃。
 
 ### 依赖许可
 
 - [jsmediatags](https://github.com/aadsm/jsmediatags)：MIT
 - [ColorThief](https://github.com/lokesh/color-thief)：MIT
+- [liquid-glass-webgl](https://github.com/Zqysl/liquid-glass-webgl)：MIT
 - [Bootstrap Icons](https://github.com/twbs/icons)：MIT
 
 本项目基于 MIT 许可发布，详见 [LICENSE.md](LICENSE.md)，第三方声明见 [NOTICE.md](NOTICE.md)。
@@ -125,7 +143,7 @@ controls, IndexedDB offline caching and local folder import.
 | Local import | Select a folder and the audio files are added to the library |
 | Statistics | Per-song play counts, viewable by popularity |
 | Data | Clear the whole cache, delete one song's cache, or remove songs from all lists |
-| Appearance | Light and dark themes; background colour blobs derive from the current cover |
+| Appearance | Light and dark themes; colour blobs from the cover; lyrics use neutral played/unplayed tones; WebGL liquid glass (edge refraction) for the pill, dropdowns and dialogs |
 
 ### Layout
 
@@ -168,12 +186,28 @@ Appearance is driven by the design tokens in `css/variables.css`; a single edit 
 Concrete light and dark values live in the theme blocks of `css/responsive.css`, where the
 translucent layer resolves to black and white respectively, as does the blend base `--ambient-mix`.
 
+Liquid glass has four more controls, kept in Settings → Liquid Glass and stored in
+`setting/liquidGlass`:
+
+| Setting | Default | Range | Effect |
+| :--- | :--- | :--- | :--- |
+| Enable liquid glass | on | on / off | Falls back to the frosted material when off or when WebGL is unavailable |
+| Blur radius | `12` | 0–64 px | Blur applied to the background at the centre of the glass |
+| Edge refraction | `0.85` | 0–1 | Width of the refracting band as a share of the corner radius |
+| Refraction distance | `0` | 0–400 px | Maximum distance the edge pulls the background in; 0 means unlimited |
+
+Browsers cannot hand DOM content to WebGL directly, so the glass samples a texture painted from
+the cover-derived `#ambient` blobs with the same positions, colours and blend ratios as the page.
+Scrolling text and the cover art do not take part in the refraction. See `js/liquid-glass.js` and
+`css/liquid-glass.css`; the renderer is adapted from liquid-glass-webgl (MIT).
+
 ### Tech stack
 
 - Core: HTML5, JavaScript (ES6+); no build step
 - Libraries:
   - jsmediatags: reads ID3 and MP4 tags for cover art, artist and album
-  - ColorThief: extracts key colours from the cover for the background blobs
+  - ColorThief: extracts key colours from the cover for the blobs and the liquid-glass background texture
+  - liquid-glass-webgl: WebGL blur and edge-refraction shaders, rewritten as vanilla JS (see NOTICE.md)
   - Bootstrap Icons: icon source, inlined as a sprite in `music.html`
 - Storage: IndexedDB through the browser's native interfaces
 - Styling: native CSS3 with Flexbox; no third-party UI framework
@@ -200,11 +234,16 @@ The project is a set of static files and needs no build step.
 - The closed state of the select control is drawn by the stylesheet. The expanded option panel is
   rendered by the operating system and cannot be restyled; `color-scheme` only lets it follow the
   active theme.
+- Liquid glass requires WebGL and falls back to the frosted material when it is unavailable. The
+  glass samples a repainted texture of the page blobs; text and cover art are not refracted.
+- On low-powered devices the glass can be switched off in Settings and left to the browser's
+  compositor frosted effect.
 
 ### Licences
 
 - [jsmediatags](https://github.com/aadsm/jsmediatags): MIT
 - [ColorThief](https://github.com/lokesh/color-thief): MIT
+- [liquid-glass-webgl](https://github.com/Zqysl/liquid-glass-webgl): MIT
 - [Bootstrap Icons](https://github.com/twbs/icons): MIT
 
 Released under the MIT License; see [LICENSE.md](LICENSE.md). Third-party notices are listed in
