@@ -84,8 +84,6 @@ const ThemeManager = (() => {
       applyTheme._timer = setTimeout(() => root.classList.remove('theme-transition'), 500);
     }
     root.setAttribute('data-theme', effectiveTheme);
-    // 液态玻璃的背景纹理与染色随主题切换
-    if (window.LiquidGlass) LiquidGlass.invalidate();
 
     // 更新 meta theme-color
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');

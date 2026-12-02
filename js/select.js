@@ -101,8 +101,6 @@ function createCustomSelect(select) {
     list.style.left = Math.max(0, Math.min(r.left, window.innerWidth - list.offsetWidth)) + 'px';
     list.style.top = Math.max(0, top) + 'px';
     list.style.minWidth = r.width + 'px';
-    // 液态玻璃面板的折射取自背景，位置变了要立即重画
-    if (window.LiquidGlass) LiquidGlass.refresh(list);
   }
 
   function open() {
