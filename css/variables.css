@@ -70,6 +70,8 @@
      两者都从动态灰阶推导，随主题自动反转 */
   --lyric-sung: var(--color-text-primary);
   --lyric-unsung: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-bg-secondary));
+  /* 当前播放行的整体不透明度：0 全透明、1 不透明。要改半透明程度，只改这里一处 */
+  --lyric-active-opacity: 0.6;
 
   /* 状态色 */
   --color-backdrop: rgba(0, 0, 0, 0.45);

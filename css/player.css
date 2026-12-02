@@ -519,8 +519,9 @@ input[type="range"]::-moz-range-thumb {
 
 /* 配色按「已播放 / 未播放」两态着色，取值见 variables.css 的 --lyric-sung / --lyric-unsung：
    未播放 —— 还没唱到的行，以及当前行里尚未唱到的字；
-   已播放 —— 当前行已唱到的字（.lyric-word-fg / .lyric-line.active）、
-             以及已经唱完的行（.sung-line，由 lyrics.js 在换行时写入）。
+   已播放 —— 当前行已唱到的字（.lyric-word-fg / .lyric-line.active）。
+   非当前行一律用未播放色：唱完的行（.sung-line，由 lyrics.js 在换行时写入）与
+   尚未唱到的行同色，包括逐字行已被填满的 fg 层。
    两态都不使用主色，深浅主题由令牌自行反转 */
 
 /* 歌词尺寸变量 */
@@ -545,7 +546,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .lyric-line-container.active-line {
-  opacity: 1;
+  /* 半透明程度由 --lyric-active-opacity 统一控制（css/variables.css） */
+  opacity: var(--lyric-active-opacity, 0.6);
   /* 当前行持续放大（非弹跳）：成为当前行时经 transform 过渡平滑放大到此值并保持，
      换行后失去 .active-line 再平滑恢复原始尺寸 */
   transform: scale(1.08);
@@ -561,11 +563,12 @@ input[type="range"]::-moz-range-thumb {
   font-weight: var(--font-weight-bold);
 }
 
-/* 已唱完的行：整行归入「已播放」色（整行歌词形态由此规则着色；
-   逐字形态的行已被 fg 层铺满，由 .lyric-word-fg 的颜色决定） */
+/* 非当前行统一用未播放色：已唱完的行与未唱到的行颜色一致。
+   逐字行被填满的 fg 层同样压到未播放色，否则已唱完的行仍会显得更深 */
+.lyric-line-container.sung-line .lyric-word-fg,
 .lyric-line-container.sung-line .lyric-word-bg,
 .lyric-line-container.sung-line .lyric-line {
-  color: var(--lyric-sung);
+  color: var(--lyric-unsung);
 }
 
 /* 原文容器 */

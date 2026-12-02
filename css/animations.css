@@ -473,7 +473,8 @@ dialog.dialog-closing::backdrop {
 
 .lyric-line-container.active-line {
   filter: blur(0);
-  opacity: 1;
+  /* 当前行半透明：数值在 css/variables.css 的 --lyric-active-opacity */
+  opacity: var(--lyric-active-opacity, 0.6);
   transition-delay: 0s;
 }
 
@@ -485,6 +486,11 @@ dialog.dialog-closing::backdrop {
   opacity: 1;
   transition: filter .2s ease, opacity .2s ease, transform .45s var(--ease-out);
   transition-delay: 0s;
+}
+
+/* 浏览窗口里其余行全清晰，但当前行仍保持半透明 */
+#lyricsContainer.lyrics-browsing .lyric-line-container.active-line {
+  opacity: var(--lyric-active-opacity, 0.6);
 }
 
 /* 当前行里已开始高亮的字/词整体统一上浮：一个字内不拆分「半浮半不浮」，
