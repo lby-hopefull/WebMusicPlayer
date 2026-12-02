@@ -636,9 +636,15 @@ function renderLyrics() {
         const group = document.createElement('span');
         group.className = 'lyric-word-group';
 
-        const chars = Array.from(w.text).map(ch => {
+        const charTexts = Array.from(w.text);
+        // 每个字符分到的时长 = 片段时长 ÷ 字符数，只写一次。CSS 用 clamp() 把它
+        // 夹在 --lyric-rise-min / --lyric-rise-max 之间作为上浮过渡时长：
+        // 短字有下限不会瞬间跳到位，长字有上限不会缓慢爬升显得顿挫。
+        const charMs = Math.max(1, ((w.endTime || 0) - (w.startTime || 0)) * 1000 / charTexts.length);
+        const chars = charTexts.map(ch => {
           const wrapper = document.createElement('span');
           wrapper.className = 'lyric-word-wrapper';
+          wrapper.style.setProperty('--char-duration', charMs.toFixed(1) + 'ms');
 
           const bg = document.createElement('span');
           bg.className = 'lyric-word-bg';
@@ -755,10 +761,10 @@ function setWordFill(row, idx, fill) {
     if (c.lastFill === cv) continue;
     c.lastFill = cv;
     c.wrapper.style.setProperty('--fill', cv);
-    // --rise 跟随本字符的高亮进度：上浮动画的时长就是该字符分到的时长，
-    // 由 rAF 逐帧推进，不再依赖 CSS 固定 transition
-    c.wrapper.style.setProperty('--rise', cv);
     c.wrapper.classList.toggle('char-complete', cv >= 1);
+    // 上浮不再逐帧写位移：字符开始唱时加一次类，剩下交给 CSS 过渡插值。
+    // 过渡时长由 --char-duration 经 clamp(下限, 本字符时长, 上限) 得到，
+    // 缓动曲线让长字也平滑落位，而不是靠 rAF 每帧写极小的位移量。
     const started = cv > 0;
     if (c.started !== started) {
       c.started = started;

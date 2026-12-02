@@ -493,12 +493,18 @@ dialog.dialog-closing::backdrop {
   opacity: var(--lyric-active-opacity, 0.6);
 }
 
-/* 逐字上浮：JS 按本字符的高亮进度逐帧写入 --rise（0~1），
-   上浮距离 = --lyric-word-rise × --rise。上浮花费的时间正好是本字符分到的
-   持续时间（词的持续时间 ÷ 词内字符数），不再用固定 0.6s 的 transition。
-   只在当前行生效，切走后自然落回。 */
-.lyric-line-container.active-line .lyric-word-wrapper {
-  transform: translateY(calc(-1 * var(--lyric-word-rise, 0.08em) * var(--rise, 0)));
+/* 逐字上浮：字符开始唱时 JS 加一次 .word-started，位移由浏览器过渡插值。
+   过渡时长 = clamp(--lyric-rise-min, --char-duration, --lyric-rise-max)，
+   中间值是该字符分到的时长（词时长 ÷ 字数），两侧有下限与上限兜底。
+   缓动用 --ease-out：起步快、末段缓，长字也不会因逐帧位移过小而显得一顿一顿。
+   只在当前行生效，切走后同样平滑落回。 */
+.lyric-word-wrapper {
+  transition: transform clamp(var(--lyric-rise-min, 0.12s),
+    var(--char-duration, 0.3s), var(--lyric-rise-max, 1.2s)) var(--ease-out);
+}
+
+.lyric-line-container.active-line .lyric-word-wrapper.word-started {
+  transform: translateY(calc(-1 * var(--lyric-word-rise, 0.08em)));
 }
 
 /* ========== 滑块（进度条 / 音量） ========== */
