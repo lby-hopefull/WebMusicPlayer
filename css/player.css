@@ -580,21 +580,27 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* 逐字/逐词样式 */
+/* 词容器保留原来词与词之间的 2px 间距；词内的每个字符是独立的高亮/上浮单元，
+   字符之间不再额外留白，视觉上仍是连在一起的一个词 */
+.lyric-word-group {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 2px;
+}
+
 .lyric-word-wrapper {
   position: relative;
   display: inline-block;
   font-size: var(--lyric-font-size);
   line-height: var(--lyric-line-height);
-  margin: 0 2px;
 }
 
 .lyric-word-bg {
   display: inline-block;
   /* 未播放色：还没唱到的行，以及当前行里尚未唱到的字 */
   color: var(--lyric-unsung);
-  /* 隐藏被高亮 fg 层覆盖的已唱部分，只露出未唱部分；与 fg 宽度共用 wrapper 上的
-     --fill，由 rAF 逐帧同步推进，灰/彩边界平滑衔接（不加 transition 以免两层错步） */
-  clip-path: inset(0 0 0 calc(var(--fill, 0) * 100%));
+  /* 完整文字一直铺在底层；高亮层按本字符的 --fill 覆盖其左半部分，
+     未覆盖的部分自然露出未播放色，无需再裁剪底色 */
 }
 
 .lyric-word-fg {
@@ -603,18 +609,32 @@ input[type="range"]::-moz-range-thumb {
   top: 0;
   /* 已唱到的部分：已播放色（文字主色，深浅主题各自反转） */
   color: var(--lyric-sung);
+  width: 100%;
   overflow: hidden;
   white-space: nowrap;
-  /* 填充宽度由 JS 逐帧写入 --fill（0~1）。rAF 本身就是 60fps，
-     再加 transition 补帧反而会滞后一帧 */
-  width: calc(var(--fill, 0) * 100%);
+  /* 高亮层铺满整个字符，用遮罩从左侧亮到 --fill 为止；
+     遮罩在填充边界前 --lyric-edge-fade 宽度内淡出，露出底下未播放色的同一字形，
+     交界处由「高亮色 → 未播放色」平滑过渡。锚定边界而非 fg 自身宽度，
+     填充很少时渐变宽度也不会被压缩。JS 逐帧写 --fill，不加 transition */
+  -webkit-mask-image: linear-gradient(to right,
+    #000 calc(var(--fill, 0) * 100% - var(--lyric-edge-fade, 0.3em)),
+    transparent calc(var(--fill, 0) * 100%));
+  mask-image: linear-gradient(to right,
+    #000 calc(var(--fill, 0) * 100% - var(--lyric-edge-fade, 0.3em)),
+    transparent calc(var(--fill, 0) * 100%));
+}
+
+/* 字符全部唱完后撤掉边缘渐变，避免词尾最后一个字被淡化 */
+.lyric-word-wrapper.char-complete .lyric-word-fg {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* 歌词行样式 */
 .lyric-line {
   font-size: var(--lyric-font-size);
   line-height: var(--lyric-line-height);
-  /* 未播放色（还没唱到的行）；唱完后由 .sung-line 规则转为已播放色 */
+  /* 未播放色（还没唱到的行）；所有非当前行都由上方的 .sung-line 规则统一为此色 */
   color: var(--lyric-unsung);
   text-align: center;
   /* 字重不做过渡：加粗会改变折行，过渡期间文字反复重排，表现为抖动 */

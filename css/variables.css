@@ -71,7 +71,11 @@
   --lyric-sung: var(--color-text-primary);
   --lyric-unsung: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-bg-secondary));
   /* 当前播放行的整体不透明度：0 全透明、1 不透明。要改半透明程度，只改这里一处 */
-  --lyric-active-opacity: 0.6;
+  --lyric-active-opacity: 0.9;
+  /* 逐字上浮距离（em 相对歌词字号）；动画时长由字/词的持续时间决定，不在此设置 */
+  --lyric-word-rise: 0.08em;
+  /* 已高亮与未高亮交界的渐变宽度；0 为硬边，越大越柔和 */
+  --lyric-edge-fade: 0.3em;
 
   /* 状态色 */
   --color-backdrop: rgba(0, 0, 0, 0.45);

@@ -628,23 +628,34 @@ function renderLyrics() {
     const words = [];
 
     if (line.type === 'word-by-word' && line.words && line.words.length > 0) {
-      // 逐字 / 逐词：同一个字叠放两层，底层为灰色、顶层为高亮色，用 --fill 变量裁出填充宽度
+      // 逐字 / 逐词：一个 LRC 片段可能含多个字符（如「歌词」「Triple」）。
+      // 以前整个片段共用一个 wrapper，片段内所有字符一起高亮、一起上浮；
+      // 现在把片段内每个字符拆成独立单元，各自叠两层（底色 + 高亮色），
+      // 按片段时长等分推进，高亮与上浮都跟本字符分到的时间走。
       line.words.forEach(w => {
-        const wrapper = document.createElement('span');
-        wrapper.className = 'lyric-word-wrapper';
+        const group = document.createElement('span');
+        group.className = 'lyric-word-group';
 
-        const bg = document.createElement('span');
-        bg.className = 'lyric-word-bg';
-        bg.textContent = w.text;
+        const chars = Array.from(w.text).map(ch => {
+          const wrapper = document.createElement('span');
+          wrapper.className = 'lyric-word-wrapper';
 
-        const fg = document.createElement('span');
-        fg.className = 'lyric-word-fg';
-        fg.textContent = w.text;
+          const bg = document.createElement('span');
+          bg.className = 'lyric-word-bg';
+          bg.textContent = ch;
 
-        wrapper.append(bg, fg);
-        textContainer.appendChild(wrapper);
-        // 直接持有节点引用 —— 缓存一次即可长期复用，不再依据属性字符串反查 DOM
-        words.push({ wrapper, fg, startTime: w.startTime, endTime: w.endTime, lastFill: -1 });
+          const fg = document.createElement('span');
+          fg.className = 'lyric-word-fg';
+          fg.textContent = ch;
+
+          wrapper.append(bg, fg);
+          group.appendChild(wrapper);
+          // 直接持有节点引用 —— 缓存一次即可长期复用，不再依据属性字符串反查 DOM
+          return { wrapper, fg, lastFill: -1, started: false };
+        });
+
+        textContainer.appendChild(group);
+        words.push({ wrapper: group, chars, startTime: w.startTime, endTime: w.endTime, lastFill: -1 });
       });
     } else {
       const div = document.createElement('div');
@@ -733,14 +744,26 @@ function setWordFill(row, idx, fill) {
   const v = fill <= 0 ? 0 : (fill >= 1 ? 1 : fill);
   if (w.lastFill === v) return;
   w.lastFill = v;
-  // --fill 写在 wrapper 上，bg 的裁剪与 fg 的宽度共用同一变量，逐帧同步推进
-  w.wrapper.style.setProperty('--fill', v);
-  // 已开始高亮（已唱/正在唱）的字词标记出来，CSS 让其相对未唱字词微微上移；
-  // 仅在状态翻转时写类，避免逐帧重复操作 DOM
-  const started = v > 0;
-  if (w.started !== started) {
-    w.started = started;
-    w.wrapper.classList.toggle('word-started', started);
+
+  // 一个词含 N 个字符时，把词的时长等分成 N 份：第 i 个字符在词内进度达到
+  // (i+1)/N 时刚好唱完。这样每个字符各有自己的高亮与上浮时间段，
+  // 不会再出现「一个词里的几个字同时点亮、整词一起上浮」。
+  const n = w.chars.length;
+  for (let i = 0; i < n; i++) {
+    const c = w.chars[i];
+    const cv = v <= 0 ? 0 : (v >= 1 ? 1 : Math.max(0, Math.min(1, v * n - i)));
+    if (c.lastFill === cv) continue;
+    c.lastFill = cv;
+    c.wrapper.style.setProperty('--fill', cv);
+    // --rise 跟随本字符的高亮进度：上浮动画的时长就是该字符分到的时长，
+    // 由 rAF 逐帧推进，不再依赖 CSS 固定 transition
+    c.wrapper.style.setProperty('--rise', cv);
+    c.wrapper.classList.toggle('char-complete', cv >= 1);
+    const started = cv > 0;
+    if (c.started !== started) {
+      c.started = started;
+      c.wrapper.classList.toggle('word-started', started);
+    }
   }
 }
 

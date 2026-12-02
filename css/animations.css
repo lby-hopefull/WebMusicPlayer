@@ -479,8 +479,8 @@ dialog.dialog-closing::backdrop {
 }
 
 /* 手动浏览：滚动歌词时所有行清晰可读（覆盖距离模糊），停止后由 JS 摘类恢复聚焦。
-   transform 过渡必须保留：浏览窗口内播放仍在换行，当前行的放大强调要平滑动画，
-   只覆盖 filter/opacity 会把整条 transition 换掉、放大变成瞬时跳变 */
+   这里的 transform 过渡指的是整行的放大强调，必须保留；
+   逐字上浮由 --rise 单独驱动，不受此规则影响 */
 #lyricsContainer.lyrics-browsing .lyric-line-container {
   filter: blur(0);
   opacity: 1;
@@ -493,16 +493,12 @@ dialog.dialog-closing::backdrop {
   opacity: var(--lyric-active-opacity, 0.6);
 }
 
-/* 当前行里已开始高亮的字/词整体统一上浮：一个字内不拆分「半浮半不浮」，
-   上浮施加在 wrapper 上，bg 与 fg 随之整体浮起，字内的已唱/未唱仍由 fg 宽度与
-   bg 裁剪表现。word-started 由 setWordFill 在 fill>0 时写入；仅当前行生效，
-   换行后平滑落回。过渡放慢，让上浮动作更明显。 */
-.lyric-word-wrapper {
-  transition: transform .6s var(--ease-out);
-}
-
-.lyric-line-container.active-line .lyric-word-wrapper.word-started {
-  transform: translateY(-0.09em);
+/* 逐字上浮：JS 按本字符的高亮进度逐帧写入 --rise（0~1），
+   上浮距离 = --lyric-word-rise × --rise。上浮花费的时间正好是本字符分到的
+   持续时间（词的持续时间 ÷ 词内字符数），不再用固定 0.6s 的 transition。
+   只在当前行生效，切走后自然落回。 */
+.lyric-line-container.active-line .lyric-word-wrapper {
+  transform: translateY(calc(-1 * var(--lyric-word-rise, 0.08em) * var(--rise, 0)));
 }
 
 /* ========== 滑块（进度条 / 音量） ========== */
