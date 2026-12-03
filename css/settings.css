@@ -141,7 +141,8 @@
      固定 6ch 使出现负号时不会把容器撑宽 */
   min-width: 6ch;
   text-align: center;
-  color: var(--color-primary);
+  /* 数值文字保持中性，颜色不抢眼 */
+  color: var(--color-text-primary);
   font-size: var(--font-size-base);
   font-variant-numeric: tabular-nums;
 }
@@ -180,10 +181,11 @@
   transform: none;
 }
 
-/* 当前主题：文字与图标用主色；高亮框由 .theme-indicator 滑动承担，按钮自身透明 */
+/* 当前主题：文字与图标整体使用半透明白/黑（主文字色），不使用彩色；
+   高亮框由 .theme-indicator 滑动承担，按钮自身透明 */
 .theme-option.active {
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-text-primary);
   border-color: transparent;
   box-shadow: none;
 }

@@ -55,7 +55,11 @@ async function renderManageList() {
 
     const status = document.createElement('span');
     status.className = `cache-status ${isCached ? 'cached' : 'uncached'}`;
-    status.textContent = isCached ? '已缓存' : '未缓存';
+    // 缓存状态：保留文字，另加图标；语义色只落在图标上（见 manage.css）
+    status.append(
+      iconEl(isCached ? 'check2-square' : 'cloud-download'),
+      document.createTextNode(isCached ? '已缓存' : '未缓存')
+    );
 
     const label = document.createElement('label');
     label.htmlFor = `song_${idx}`;

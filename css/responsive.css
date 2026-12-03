@@ -171,10 +171,13 @@
     --color-bg-primary: #1e1e1e;
     --color-bg-secondary: #2d2d2d;
     --color-bg-tertiary: #3d3d3d;
-    --color-text-primary: #e0e0e0;
+    --color-text-primary: rgba(255, 255, 255, 0.7);
+    /* 深色主题文字与图标一律半透明白，层级只靠 alpha 区分 */
+    --color-text-secondary: rgba(255, 255, 255, 0.55);
+    --color-text-tertiary: rgba(255, 255, 255, 0.4);
+    --color-text-disabled: rgba(255, 255, 255, 0.3);
     --color-border: #404040;
     --color-border-light: #3a3a3a;
-    --color-primary-light: #1E3A8A;
     /* 深色主题：半透明背景取白，混合基准取黑 */
     --surface-1: rgba(255, 255, 255, var(--surface-1-alpha));
     --surface-2: rgba(255, 255, 255, var(--surface-2-alpha));
@@ -182,6 +185,9 @@
     --surface-4: rgba(255, 255, 255, var(--surface-4-alpha));
     --surface-border: rgba(255, 255, 255, 0.12);
     --ambient-mix: #000000;
+    /* 歌词未播放色：深色主题为半透明白 */
+    --lyric-unsung: rgba(255, 255, 255, 0.2);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' fill-opacity='0.64' d='M8 11.2 3.2 6.4l.85-.85L8 9.5l3.95-3.95.85.85z'/%3E%3C/svg%3E");
   }
 }
 
@@ -192,10 +198,13 @@ html[data-theme="dark"] {
   --color-bg-primary: #1e1e1e;
   --color-bg-secondary: #2d2d2d;
   --color-bg-tertiary: #3d3d3d;
-  --color-text-primary: #e0e0e0;
+  --color-text-primary: rgba(255, 255, 255, 0.8);
+  /* 深色主题文字与图标一律半透明白，层级只靠 alpha 区分 */
+  --color-text-secondary: rgba(255, 255, 255, 0.55);
+  --color-text-tertiary: rgba(255, 255, 255, 0.4);
+  --color-text-disabled: rgba(255, 255, 255, 0.3);
   --color-border: #404040;
   --color-border-light: #3a3a3a;
-  --color-primary-light: #1E3A8A;
   /* 深色主题：半透明背景取白，混合基准取黑 */
   --surface-1: rgba(255, 255, 255, var(--surface-1-alpha));
   --surface-2: rgba(255, 255, 255, var(--surface-2-alpha));
@@ -203,6 +212,9 @@ html[data-theme="dark"] {
   --surface-4: rgba(255, 255, 255, var(--surface-4-alpha));
   --surface-border: rgba(255, 255, 255, 0.12);
   --ambient-mix: #000000;
+  /* 歌词未播放色：深色主题为半透明白 */
+  --lyric-unsung: rgba(255, 255, 255, 0.2);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' fill-opacity='0.64' d='M8 11.2 3.2 6.4l.85-.85L8 9.5l3.95-3.95.85.85z'/%3E%3C/svg%3E");
 }
 
 /* 浅色模式主题 */
@@ -212,10 +224,13 @@ html[data-theme="light"] {
   --color-bg-primary: #fff;
   --color-bg-secondary: #f5f5f5;
   --color-bg-tertiary: #f0f0f0;
-  --color-text-primary: #333;
+  --color-text-primary: rgba(0, 0, 0, 0.7);
+  /* 与深色主题对称：文字与图标一律半透明灰，层级只靠 alpha 区分 */
+  --color-text-secondary: rgba(0, 0, 0, 0.55);
+  --color-text-tertiary: rgba(0, 0, 0, 0.4);
+  --color-text-disabled: rgba(0, 0, 0, 0.3);
   --color-border: #ddd;
   --color-border-light: #eee;
-  --color-primary-light: #BBDEFB;
   /* 浅色主题：半透明背景取黑，混合基准取白；同样要复位，理由同上 */
   --surface-1: rgba(0, 0, 0, var(--surface-1-alpha));
   --surface-2: rgba(0, 0, 0, var(--surface-2-alpha));
@@ -223,4 +238,7 @@ html[data-theme="light"] {
   --surface-4: rgba(0, 0, 0, var(--surface-4-alpha));
   --surface-border: rgba(0, 0, 0, 0.08);
   --ambient-mix: #ffffff;
+  /* 歌词未播放色：浅色主题为半透明灰 */
+  --lyric-unsung: rgba(0, 0, 0, 0.2);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000000' fill-opacity='0.46' d='M8 11.2 3.2 6.4l.85-.85L8 9.5l3.95-3.95.85.85z'/%3E%3C/svg%3E");
 }

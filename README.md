@@ -28,7 +28,7 @@
 | 本地导入 | 选择本地文件夹后自动识别音频文件并加入曲库 |
 | 统计分析 | 记录每首歌曲的播放次数，支持按热度查看 |
 | 数据管理 | 清除全部缓存、删除单曲缓存，或将歌曲从所有列表中移除 |
-| 外观 | 浅色与深色主题；背景色斑取自当前封面主色 |
+| 外观 | 浅色与深色主题；背景网格渐变取自当前封面主色 |
 
 ### 界面与布局
 
@@ -56,7 +56,7 @@
 
 | 参数 | 默认值 | 位置 | 作用 |
 | :--- | :--- | :--- | :--- |
-| `--color-keep` | `0.85` | `css/variables.css`（半透明材质区块） | 背景色斑保留封面原色的比例，取值 0 至 1；越大越接近原色，越小越接近主题底色 |
+| `--color-keep` | `0.85` | `css/variables.css`（半透明材质区块） | 背景网格保留封面原色的比例，取值 0 至 1；越大越接近原色，越小越接近主题底色 |
 | `--surface-1-alpha` | `0.05` | 同上 | 列表行、卡片、滚动条轨道的底透明度 |
 | `--surface-2-alpha` | `0.08` | 同上 | 按钮、对话框、导航胶囊、歌词视图的底透明度 |
 | `--surface-3-alpha` | `0.12` | 同上 | 悬停与当前项容器的底透明度 |
@@ -70,7 +70,7 @@
 - 核心：HTML5、JavaScript（ES6+），无需构建步骤
 - 依赖库：
   - jsmediatags：读取 ID3、MP4 等音频标签，提供封面、歌手与专辑
-  - ColorThief：从封面提取关键色，驱动背景色斑
+  - WebGL：背景网格渐变渲染（封面纹理 + Hermite 网格扭曲）
   - Bootstrap Icons：界面图标来源，sprite 内联于 `music.html`
 - 存储：IndexedDB，直接使用浏览器原生接口
 - 样式：原生 CSS3，Flexbox 布局，不依赖第三方 UI 框架
@@ -125,7 +125,7 @@ controls, IndexedDB offline caching and local folder import.
 | Local import | Select a folder and the audio files are added to the library |
 | Statistics | Per-song play counts, viewable by popularity |
 | Data | Clear the whole cache, delete one song's cache, or remove songs from all lists |
-| Appearance | Light and dark themes; background colour blobs derive from the current cover |
+| Appearance | Light and dark themes; background mesh gradient derives from the current cover |
 
 ### Layout
 
@@ -159,7 +159,7 @@ Appearance is driven by the design tokens in `css/variables.css`; a single edit 
 
 | Parameter | Default | Location | Effect |
 | :--- | :--- | :--- | :--- |
-| `--color-keep` | `0.85` | `css/variables.css`, translucent-material block | Share of the cover colour kept in the background blobs, 0 to 1; higher stays closer to the source colour |
+| `--color-keep` | `0.85` | `css/variables.css`, translucent-material block | Share of the cover colour kept in the background mesh gradient, 0 to 1; higher stays closer to the source colour |
 | `--surface-1-alpha` | `0.05` | same | Opacity for list rows, cards and scrollbar tracks |
 | `--surface-2-alpha` | `0.08` | same | Opacity for buttons, dialogs, the navigation pill and the lyrics view |
 | `--surface-3-alpha` | `0.12` | same | Opacity for hover states and the active item |
@@ -173,7 +173,7 @@ translucent layer resolves to black and white respectively, as does the blend ba
 - Core: HTML5, JavaScript (ES6+); no build step
 - Libraries:
   - jsmediatags: reads ID3 and MP4 tags for cover art, artist and album
-  - ColorThief: extracts key colours from the cover for the background blobs
+  - WebGL: background mesh gradient rendering (cover texture + Hermite mesh warp)
   - Bootstrap Icons: icon source, inlined as a sprite in `music.html`
 - Storage: IndexedDB through the browser's native interfaces
 - Styling: native CSS3 with Flexbox; no third-party UI framework

@@ -130,13 +130,10 @@ body {
   }
 }
 
-/* 11. 优化动态色斑背景 */
-#ambient .blob {
-  /* 强制 GPU 合成 */
+/* 11. 背景网格渐变（WebGL 画布） */
+#ambient canvas {
+  /* 整块背景只有这一张纹理，独立合成层避免每次重绘牵动页面其余部分 */
   transform: translateZ(0);
-  will-change: transform, opacity;
-  /* 使用 contain 隔离渲染 */
-  contain: layout style paint;
 }
 
 /* 12. 优化滚动性能 */
@@ -215,4 +212,16 @@ body {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* 21. 后台标签页：跳过整棵界面树，释放显存
+   切到后台后浏览器不再出帧，但毛玻璃背板、blur 色斑与被提升的合成层仍会
+   占着 GPU 纹理。content-visibility: hidden 让这些内容不参与绘制与合成，
+   纹理随之释放；与 display:none 不同，布局缓存保留，回到前台无需整体重排，
+   滚动位置也不会丢。类名由 js/init.js 按 visibilitychange 挂到 html 上。 */
+html.tab-idle .page-container,
+html.tab-idle .navbar,
+html.tab-idle dialog,
+html.tab-idle #ambient {
+  content-visibility: hidden;
 }

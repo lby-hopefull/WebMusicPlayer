@@ -88,11 +88,8 @@ const ThemeManager = (() => {
     // 更新 meta theme-color
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      if (effectiveTheme === THEMES.DARK) {
-        metaThemeColor.setAttribute('content', '#1e1e1e');
-      } else {
-        metaThemeColor.setAttribute('content', '#2196F3');
-      }
+      // 与主题底色一致，不再使用主色蓝
+      metaThemeColor.setAttribute('content', effectiveTheme === THEMES.DARK ? '#1e1e1e' : '#ffffff');
     }
 
     // 更新按钮激活状态

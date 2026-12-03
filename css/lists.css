@@ -32,8 +32,8 @@
 }
 
 .new-list-row input:focus-visible {
-  outline: 2px solid var(--color-primary);
-  border-color: var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
+  border-color: var(--color-text-tertiary);
 }
 
 .list {
@@ -60,13 +60,28 @@
 }
 
 .list-title:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
 }
 
 .list-title button {
   margin-left: var(--spacing-xs);
   padding: var(--spacing-xs) var(--spacing-sm);
   font-size: var(--font-size-xs);
+}
+
+/* 歌单名后的歌曲数量：与名称同行、弱化为三级文字色 */
+.list-count {
+  margin-left: var(--spacing-sm);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+}
+
+/* 删除 / 管理按钮：文字中性，语义色只落在图标上（见 base.css 的 .btn-* 规则） */
+.list-title-actions button .icon {
+  font-size: 13px;
+  margin-right: var(--spacing-xs);
+  vertical-align: -2px;
 }
 
 /* 标题右侧操作组：删除 / 管理按钮与展开指示箭头同组，整体右对齐 */
@@ -93,7 +108,7 @@
 }
 
 .list-title .list-expand-btn:hover {
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
 .list-title .list-expand-icon {

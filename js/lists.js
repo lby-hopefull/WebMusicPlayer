@@ -46,13 +46,13 @@ async function showAddSongsDialog(listName){
   const container=document.getElementById('dialogSongList');
   container.replaceChildren();
 
-  // 复用同一个对话框，此处替换其标题
-  const title = dialog.querySelector('h3');
-  if(title) title.textContent = '管理当前歌单歌曲';
-
+  // 复用同一个对话框，此处替换其标题（带上歌单名与歌曲数量）
   const lists = await loadLists();
   const existingSongs = lists[listName] || [];
   allSongsCache = lists['全部歌曲'] || tracks;
+
+  const title = dialog.querySelector('h3');
+  if(title) title.textContent = `管理「${listName}」 · 共 ${existingSongs.length} 首`;
 
   // 上一次关闭还在播出场动画时先等它落幕，否则对已 open 的对话框再调 showModal 会抛错
   if(dialog._closing) await dialog._closing;
@@ -130,7 +130,7 @@ async function deleteList(name){
   if(!(await uiConfirm(`确定删除歌单「${name}」吗？`))) return;
   // 先播收起动画再删数据：整卡高度与透明度归零后才重渲染
   const wrap=[...document.querySelectorAll('#customLists .list')]
-    .find(w=>w.querySelector('.list-title span') && w.querySelector('.list-title span').textContent===name);
+    .find(w=>w.querySelector('.list-title')?.dataset.listName===name);
   if(wrap && !prefersReducedMotion()){
     wrap.style.overflow='hidden';
     const h=wrap.offsetHeight;
@@ -186,9 +186,16 @@ async function renderLists(){
 
     const title=document.createElement('div');
     title.className='list-title';
+    // 歌单名可能存在同名子串，删除动画按这个标记精确找到整卡
+    title.dataset.listName=k;
 
     const nameSpan=document.createElement('span');
     nameSpan.textContent=k;                 // 歌单名走 textContent
+    // 歌单歌曲数量：与名称同组，弱化为三级文字色
+    const countSpan=document.createElement('span');
+    countSpan.className='list-count';
+    countSpan.textContent=`${(lists[k]||[]).length} 首`;
+    nameSpan.appendChild(countSpan);
     title.appendChild(nameSpan);
 
     // 右侧操作组：删除 / 管理按钮与展开指示箭头同组，整体右对齐
@@ -198,14 +205,16 @@ async function renderLists(){
     if(k!=='全部歌曲'){
       const delBtn=document.createElement('button');
       delBtn.type='button';
-      delBtn.textContent='删除';
+      delBtn.className='btn-danger';
+      delBtn.append(iconEl('trash3'), document.createTextNode('删除'));
       delBtn.setAttribute('aria-label',`删除歌单 ${k}`);
       // 按钮自行拦截事件，标题的展开与收起就不会被误触发，无需再判断 e.target.tagName
       delBtn.addEventListener('click',e=>{ e.stopPropagation(); deleteList(k); });
 
       const manageBtn=document.createElement('button');
       manageBtn.type='button';
-      manageBtn.textContent='管理';
+      manageBtn.className='btn-primary';
+      manageBtn.append(iconEl('check2-square'), document.createTextNode('管理'));
       manageBtn.setAttribute('aria-label',`管理歌单 ${k} 的歌曲`);
       manageBtn.addEventListener('click',e=>{ e.stopPropagation(); showAddSongsDialog(k); });
 

@@ -16,8 +16,8 @@ body {
 }
 
 /* ========== 滚动条 ========== */
-/* 滑块颜色取自动态灰阶（--scrollbar-thumb 由 --color-text-tertiary 推导），
-   因此浅色主题偏深、深色主题偏亮，与正文灰阶同步调整；
+/* 滑块颜色复用半透明的次要/三级文字色（--scrollbar-thumb 见 css/variables.css），
+   因此与正文、图标同步：浅色主题为半透明灰、深色主题为半透明白；
    轨道为最浅一级半透明底。页面滚动条固定在视口最右侧。 */
 * {
   scrollbar-width: thin;
@@ -62,19 +62,36 @@ body {
 
 /* ========== 统一按钮样式 ========== */
 /* 所有按钮使用半透明底（浅色主题为半透明黑、深色主题为半透明白），
-   文字与 SVG 图标沿用该控件原本的背景色作为前景色：
-   主按钮为 --color-primary，危险/警告/成功按钮分别取对应功能色。 */
+   文字一律为半透明黑/白（次级文字色）；语义色只落在 SVG 图标上，
+   通过 .btn-primary / .btn-success / .btn-warning / .btn-danger 控制。 */
 button {
   padding: var(--spacing-sm) var(--spacing-lg);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
   background: var(--surface-2);
-  color: var(--color-primary);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   transition: background var(--transition-base),
               transform var(--transition-base);
+}
+
+/* 语义按钮：只给图标上色，文字保持中性 */
+.btn-primary .icon {
+  color: var(--color-primary);
+}
+
+.btn-success .icon {
+  color: var(--color-success);
+}
+
+.btn-warning .icon {
+  color: var(--color-warning);
+}
+
+.btn-danger .icon {
+  color: var(--color-danger);
 }
 
 button:hover:not(:disabled) {
@@ -83,7 +100,7 @@ button:hover:not(:disabled) {
 }
 
 button:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
   outline-offset: 2px;
 }
 
@@ -93,10 +110,10 @@ button:disabled {
   opacity: 0.6;
 }
 
-/* ========== 背景动态色斑 ========== */
-/* 关键色由 js/ambience.js 从封面提取，写入 --ambient-1..3。
-   浅色主题与白混合、深色主题与黑混合（--ambient-mix），
-   避免色斑在浅色底上过艳、在深色底上过暗。 */
+/* ========== 背景网格渐变 ========== */
+/* 渲染全部在 js/ambience.js（WebGL）：封面 → 32×32 降采样调色 → 模糊纹理
+   → 双三次 Hermite 网格扭曲 UV → 旋转/暗角/抖动后上屏。
+   这里只负责把画布铺满视口并压到内容下方。 */
 #ambient {
   position: fixed;
   inset: 0;
@@ -106,76 +123,16 @@ button:disabled {
   transition: opacity var(--transition-slow);
 }
 
-/* 无封面或取色失败时不绘制色斑，背景保持主题底色（浅色即全白） */
+/* 无封面或 WebGL 不可用时隐藏，背景保持主题底色（浅色即全白） */
 #ambient.is-empty {
   opacity: 0;
 }
 
-#ambient .blob {
-  position: absolute;
-  width: 68vmax;
-  height: 68vmax;
-  border-radius: 50%;
-  filter: blur(72px);
-  opacity: 0.55;
-  will-change: transform;
-}
-
-/* 三个光斑的原色占比统一由 --color-keep 控制（见 css/variables.css）：
-   数值越大越接近封面原色；后两个光斑按比例略低，避免三个光斑完全同调 */
-#ambient .blob:nth-child(1) {
-  top: -24vmax;
-  left: -18vmax;
-  background: radial-gradient(circle, var(--ambient-1, var(--color-primary)), transparent 68%);
-  background: radial-gradient(circle,
-    color-mix(in srgb, var(--ambient-1, var(--color-primary)) calc(var(--color-keep) * 100%), var(--ambient-mix)),
-    transparent 68%);
-  animation: ambient-drift-a 46s ease-in-out infinite alternate;
-}
-
-#ambient .blob:nth-child(2) {
-  top: 18vmax;
-  right: -26vmax;
-  width: 62vmax;
-  height: 62vmax;
-  background: radial-gradient(circle, var(--ambient-2, var(--color-primary-dark)), transparent 68%);
-  background: radial-gradient(circle,
-    color-mix(in srgb, var(--ambient-2, var(--color-primary-dark)) calc(var(--color-keep) * 92%), var(--ambient-mix)),
-    transparent 68%);
-  animation: ambient-drift-b 62s ease-in-out infinite alternate;
-}
-
-#ambient .blob:nth-child(3) {
-  bottom: -30vmax;
-  left: 22vmax;
-  width: 56vmax;
-  height: 56vmax;
-  background: radial-gradient(circle, var(--ambient-3, var(--color-primary-light)), transparent 68%);
-  background: radial-gradient(circle,
-    color-mix(in srgb, var(--ambient-3, var(--color-primary-light)) calc(var(--color-keep) * 84%), var(--ambient-mix)),
-    transparent 68%);
-  animation: ambient-drift-c 54s ease-in-out infinite alternate;
-}
-
-@keyframes ambient-drift-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(12%, 9%, 0) scale(1.14); }
-}
-
-@keyframes ambient-drift-b {
-  from { transform: translate3d(0, 0, 0) scale(1.06); }
-  to   { transform: translate3d(-14%, 12%, 0) scale(1); }
-}
-
-@keyframes ambient-drift-c {
-  from { transform: translate3d(0, 0, 0) scale(1.1); }
-  to   { transform: translate3d(-10%, -12%, 0) scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #ambient .blob {
-    animation: none;
-  }
+/* 画布按 0.75×dpr 渲染再放大：色场是低频的，插值放大后依旧柔和 */
+#ambient canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ========== 图标（全局 SVG sprite） ========== */
@@ -239,8 +196,8 @@ button:disabled {
   z-index: var(--navbar-z-index);
 }
 
-/* 当前项的高亮分两级：容器用淡色胶囊，文字与图标用主色，
-   两者处理方式不同，避免整块变成实心色条 */
+/* 当前项的高亮分两级：容器用中性胶囊，文字与图标提亮到主文字色，
+   不再使用主色，整体保持黑白灰 */
 .navbar button {
   flex: 0 1 auto;
   display: flex;
@@ -272,11 +229,11 @@ button:disabled {
 
 .navbar button.active {
   background: var(--nav-item-active);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
 .navbar button:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
   outline-offset: -2px;
 }
 
@@ -303,8 +260,8 @@ select {
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
   cursor: pointer;
-  /* 自绘箭头：内联 SVG，避免额外请求 */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238a8a8a' d='M8 11.2 3.2 6.4l.85-.85L8 9.5l3.95-3.95.85.85z'/%3E%3C/svg%3E");
+  /* 自绘箭头：内联 SVG，颜色随主题（浅色半透明黑 / 深色半透明白） */
+  background-image: var(--select-arrow);
   background-repeat: no-repeat;
   background-position: right var(--spacing-sm) center;
   background-size: 14px 14px;
@@ -317,7 +274,7 @@ select:hover {
 }
 
 select:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
   outline-offset: 1px;
 }
 
@@ -416,8 +373,17 @@ select option {
 }
 
 .select-option[aria-selected="true"] {
-  color: var(--color-primary);
+  /* 选中项只提亮文字，不使用主色高亮 */
+  color: var(--color-text-primary);
   font-weight: var(--font-weight-medium);
+}
+
+/* 下拉选项 / 触发器里的图标：与文字同色，不额外着色 */
+.select-option .icon,
+.select-trigger-label .icon {
+  font-size: 14px;
+  margin-right: var(--spacing-xs);
+  vertical-align: -2px;
 }
 
 /* 被替代的原生控件：退出布局与命中测试，取值仍可用 */
@@ -457,6 +423,7 @@ input[type="checkbox"]::before {
   height: 14px;
   transform: scale(0);
   transition: transform var(--transition-fast);
+  /* 勾号保持主色蓝 */
   background-color: var(--color-primary);
   /* 勾号用描边路径（圆头、加粗），遮罩只取透明度，故颜色写黑即可 */
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 8.6 6.2 12.2 13.4 4.6'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -477,7 +444,7 @@ input[type="checkbox"]:checked::before {
 }
 
 input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
   outline-offset: 2px;
 }
 
@@ -551,7 +518,7 @@ input[type="checkbox"]:focus-visible {
   color: var(--color-text-secondary);
 }
 
-/* 输入框占位文字沿用动态灰阶，避免浏览器默认的浅灰在浅色底上过淡 */
+/* 输入框占位文字用三级文字色（半透明灰/白），避免浏览器默认的浅灰在浅色底上过淡 */
 input::placeholder {
   color: var(--color-text-tertiary);
   opacity: 1;

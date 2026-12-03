@@ -8,26 +8,22 @@
   color-scheme: light;
 
   /* ========== 色彩系统 ========== */
-  /* 主色系 - 高饱和度 */
-  --color-primary: #2196F3;
-  --color-primary-dark: #1976D2;
-  --color-primary-light: #BBDEFB;
+  /* 主色系：低饱和，界面里只用于图标点缀，不做大面积高亮 */
+  --color-primary: #36a1ff;
 
-  /* 功能色 - 高饱和度 */
-  --color-success: #4CAF50;
-  --color-success-dark: #43a047;
-  --color-warning: #ff9800;
-  --color-warning-dark: #f57c00;
-  --color-danger: #f44336;
-  --color-danger-dark: #d32f2f;
+  /* 功能色：仅用于图标语义 */
+  --color-success: #00b82b;
+  --color-warning: #f29100;
+  --color-danger: #ff4b3e;
 
   /* 中性色 */
-  /* 次要 / 三级文字由主文字色与页面底色动态混出：
-     浅色主题得到更深、深色主题得到更亮的灰，避免小字号在浅色底上失去可读性 */
-  --color-text-primary: #333;
-  --color-text-secondary: color-mix(in srgb, var(--color-text-primary) 80%, var(--color-bg-secondary));
-  --color-text-tertiary: color-mix(in srgb, var(--color-text-primary) 68%, var(--color-bg-secondary));
-  --color-text-disabled: color-mix(in srgb, var(--color-text-primary) 38%, var(--color-bg-secondary));
+  /* 文字与图标全部使用带 alpha 的颜色，界面里不再有实色灰：
+     浅色主题为半透明灰（黑），深色主题为半透明白（见 responsive.css 覆盖）。
+     层级只通过 alpha 区分：主文字 → 次要 → 三级 → 禁用。 */
+  --color-text-primary: rgba(0, 0, 0, 0.7);
+  --color-text-secondary: rgba(0, 0, 0, 0.55);
+  --color-text-tertiary: rgba(0, 0, 0, 0.4);
+  --color-text-disabled: rgba(0, 0, 0, 0.3);
 
   --color-bg-primary: #fff;
   --color-bg-secondary: #f5f5f5;
@@ -49,36 +45,42 @@
   --surface-3: rgba(0, 0, 0, var(--surface-3-alpha));
   --surface-4: rgba(0, 0, 0, var(--surface-4-alpha));
   --surface-border: rgba(0, 0, 0, 0.08);
-  /* 当前项的容器高亮：主色淡染，与文字/图标的主色高亮形成两级区分 */
-  --nav-item-active: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  /* 当前项的容器高亮：中性半透明底，不再用主色染色 */
+  --nav-item-active: var(--surface-3);
 
-  /* 滚动条：滑块与轨道同样由动态灰阶推导，随主题自动变深或变亮 */
+  /* 滚动条：直接复用三级/次要文字色（半透明灰/白），随主题自动反转 */
   --scrollbar-track: var(--surface-1);
-  --scrollbar-thumb: color-mix(in srgb, var(--color-text-tertiary) 70%, transparent);
-  --scrollbar-thumb-hover: color-mix(in srgb, var(--color-text-secondary) 85%, transparent);
+  --scrollbar-thumb: var(--color-text-tertiary);
+  --scrollbar-thumb-hover: var(--color-text-secondary);
 
-  /* 原色保留比例（0~1）：控制背景色斑与黑/白的混合强度。
+  /* 原生 select 的自绘箭头（脚本未生效时的兜底）：浅色主题为半透明黑，
+     深色主题在 responsive.css 换成半透明白 */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000000' fill-opacity='0.46' d='M8 11.2 3.2 6.4l.85-.85L8 9.5l3.95-3.95.85.85z'/%3E%3C/svg%3E");
+
+  /* 原色保留比例（0~1）：控制背景网格与黑/白的混合强度。
      数值越大越接近封面原色，越小越接近主题底色。 */
   --color-keep: 1;
 
-  /* 背景色斑的混合基准：浅色主题与白混合、深色主题与黑混合 */
+  /* 背景网格的混合基准：浅色主题与白混合、深色主题与黑混合 */
   --ambient-mix: #ffffff;
 
-  /* 歌词：按「已播放 / 未播放」两态着色，不再用主色。
-     已播放（当前行已唱到的字、唱过的整行）用文字主色 —— 浅色主题下是深色，
-     深色主题下是亮色；未播放由主文字色与底色混出更浅（深色主题下更暗）的一档。
-     两者都从动态灰阶推导，随主题自动反转 */
+  /* 播放器半透明色：进度条已填充段、音量条、播放控制图标共用这一个值。
+     透明度取原音量条（更淡）与播放控制图标（更实）之间 */
+  --player-muted: color-mix(in srgb, var(--color-text-primary) 75%, transparent);
+
+  /* 歌词：已播放用主文字色；未播放统一用一个颜色变量 ——
+     已播放的非当前行、未播放的非当前行、当前行尚未唱到的字三者同色。
+     深浅主题各给一份（深色半透明白、浅色半透明灰），见 responsive.css。
+     颜色取原先两种未播放状态（0.18 / 0.20 有效 alpha）之间，不再叠加任何 opacity */
   --lyric-sung: var(--color-text-primary);
-  --lyric-unsung: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-bg-secondary));
-  /* 当前播放行的整体不透明度：0 全透明、1 不透明。要改半透明程度，只改这里一处 */
-  --lyric-active-opacity: 0.9;
+  --lyric-unsung: rgba(0, 0, 0, 0.2);
   /* 逐字上浮距离（em 相对歌词字号）；时长由字/词的持续时间决定，上下限见下两行 */
   --lyric-word-rise: 0.06em;
   /* 上浮时长下限 / 上限：实际时长 = 字符分到的时长（词时长 ÷ 字数），
      被夹在这两个值之间。下限防止短字一瞬间跳到位；上限防止长字缓慢爬升显得顿挫。
      调大上限可放宽长字，调小下限则允许短字更快；改动即时生效，无需动 JS */
-  --lyric-rise-min: 0.3s;
-  --lyric-rise-max: 0.8s;
+  --lyric-rise-min: 0.4s;
+  --lyric-rise-max: 1s;
   /* 已高亮与未高亮交界的渐变宽度；0 为硬边，越大越柔和 */
   --lyric-edge-fade: 0.15em;
 

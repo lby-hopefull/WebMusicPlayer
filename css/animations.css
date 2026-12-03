@@ -304,7 +304,7 @@ button:active:not(:disabled) {
 .theme-indicator {
   position: absolute;
   z-index: 0;
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--color-text-tertiary);
   border-radius: var(--radius-sm);
   background: var(--nav-item-active);
   pointer-events: none;
@@ -372,7 +372,8 @@ button:active:not(:disabled) {
   width: 3px;
   height: 100%;
   border-radius: 2px;
-  background: var(--color-primary);
+  /* 播放中的均衡器指示条：主文字色，不使用主色蓝 */
+  background: var(--color-text-primary);
   transform: scaleY(.3);
   transform-origin: bottom;
 }
@@ -461,20 +462,19 @@ dialog.dialog-closing::backdrop {
   transition: color .3s ease, transform .3s ease, opacity .3s ease;
 }
 
-/* 歌词聚焦：以当前行为中心，按距离渐变模糊与透明度，中心行最清晰，
+/* 歌词聚焦：以当前行为中心，按距离渐变模糊，中心行最清晰，
    向上/向下逐行变模糊。--dist 由 lyrics.js 在换行时写入（到当前行的绝对距离）。
-   过渡延迟随距离递增，换行时清晰度自中心向两侧依次扩散，与逐行滚动呼应。 */
+   过渡延迟随距离递增，换行时清晰度自中心向两侧依次扩散，与逐行滚动呼应。
+   这里不再叠加透明度：三种歌词状态的颜色只由 --lyric-unsung / --lyric-sung 决定，
+   避免同一颜色被多层 opacity 乘出不同深浅。 */
 .lyric-line-container {
   filter: blur(calc(min(var(--dist, 0), 5) * 1.3px));
-  opacity: calc(1 - min(var(--dist, 0), 5) * 0.14);
-  transition: filter .5s ease, opacity .5s ease, transform .45s var(--ease-out);
+  transition: filter .5s ease, transform .45s var(--ease-out);
   transition-delay: calc(min(var(--dist, 0), 5) * 30ms);
 }
 
 .lyric-line-container.active-line {
   filter: blur(0);
-  /* 当前行半透明：数值在 css/variables.css 的 --lyric-active-opacity */
-  opacity: var(--lyric-active-opacity, 0.6);
   transition-delay: 0s;
 }
 
@@ -483,14 +483,8 @@ dialog.dialog-closing::backdrop {
    逐字上浮由 --rise 单独驱动，不受此规则影响 */
 #lyricsContainer.lyrics-browsing .lyric-line-container {
   filter: blur(0);
-  opacity: 1;
-  transition: filter .2s ease, opacity .2s ease, transform .45s var(--ease-out);
+  transition: filter .2s ease, transform .45s var(--ease-out);
   transition-delay: 0s;
-}
-
-/* 浏览窗口里其余行全清晰，但当前行仍保持半透明 */
-#lyricsContainer.lyrics-browsing .lyric-line-container.active-line {
-  opacity: var(--lyric-active-opacity, 0.6);
 }
 
 /* 逐字上浮：字符开始唱时 JS 加一次 .word-started，位移由浏览器过渡插值。
@@ -548,7 +542,7 @@ input[type="checkbox"]::before {
 }
 
 .new-list-row input:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-text-tertiary) 25%, transparent);
 }
 
 /* ========== 批量进度条 ========== */
@@ -579,27 +573,4 @@ html.theme-transition *:not(.theme-indicator):not(.nav-indicator):not(.theme-opt
               border-color .45s ease, box-shadow .45s ease, fill .45s ease !important;
 }
 
-/* ========== 背景色斑的颜色随封面平滑迁移 ========== */
-/* 注册为可动画的自定义属性后，切歌时 --ambient-* 的变更会被插值，
-   三个光斑的颜色随之渐变而不是跳变；不支持的浏览器退回瞬时切换 */
-@property --ambient-1 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #2196F3;
-}
-
-@property --ambient-2 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #1976D2;
-}
-
-@property --ambient-3 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #BBDEFB;
-}
-
-:root {
-  transition: --ambient-1 1.2s ease, --ambient-2 1.2s ease, --ambient-3 1.2s ease;
-}
+/* 背景网格渐变由 js/ambience.js 的 WebGL 渲染器负责，换歌交叉淡化在那里完成 */

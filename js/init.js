@@ -1,3 +1,18 @@
+// ========== 后台标签页：释放显存 ==========
+// 标签页不可见时浏览器不再出帧，但页面里保留下来的合成层纹理（毛玻璃背板、
+// 模糊色斑、被 translateZ / will-change 提升的图层）仍会占着显存。这里给根元素
+// 挂上 tab-idle（见 css/performance.css 第 21 节），让整棵界面树进入
+// content-visibility: hidden 的跳过状态：合成层与纹理随之释放，布局缓存保留，
+// 回来时不需要整体重排。恢复可见要先摘类，再让歌词重建，避免在隐藏状态下测量。
+function setTabIdle(idle) {
+  document.documentElement.classList.toggle('tab-idle', idle);
+}
+setTabIdle(document.hidden);
+document.addEventListener('visibilitychange', () => {
+  setTabIdle(document.hidden);
+  if (!document.hidden) refreshLyricsAfterVisible();
+});
+
 // ========== 初始化 ==========
 (async()=>{
   await initDB();

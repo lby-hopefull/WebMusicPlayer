@@ -62,9 +62,27 @@ function createCustomSelect(select) {
     return supportsPopover ? list.matches(':popover-open') : !list.hidden;
   }
 
+  // 选项图标：<option data-icon="图标名">，与文字一起画在触发器与选项里
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function optionIcon(name) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function fillContent(target, opt) {
+    target.replaceChildren();
+    const icon = opt && opt.dataset.icon;
+    if (icon) target.appendChild(optionIcon(icon));
+    target.appendChild(document.createTextNode(opt ? opt.textContent.trim() : ''));
+  }
+
   function renderTrigger() {
-    const opt = select.options[select.selectedIndex];
-    label.textContent = opt ? opt.textContent.trim() : '';
+    fillContent(label, select.options[select.selectedIndex]);
   }
 
   function renderList() {
@@ -74,7 +92,7 @@ function createCustomSelect(select) {
       item.className = 'select-option';
       item.setAttribute('role', 'option');
       if (index === select.selectedIndex) item.setAttribute('aria-selected', 'true');
-      item.textContent = opt.textContent.trim();
+      fillContent(item, opt);
       item.addEventListener('click', () => choose(index));
       list.appendChild(item);
     });

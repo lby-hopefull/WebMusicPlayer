@@ -152,7 +152,8 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-radius: calc(var(--range-thickness) / 2);
   /* 未播放段使用半透明底，与全站材质一致 */
   background-color: var(--surface-3);
-  background-image: linear-gradient(var(--color-primary), var(--color-primary));
+  /* 已播放段：与音量条、播放控制图标共用同一个半透明色 */
+  background-image: linear-gradient(var(--player-muted), var(--player-muted));
   background-repeat: no-repeat;
   background-size: calc(100% * var(--fill-ratio, 0)) 100%;
 }
@@ -177,7 +178,7 @@ input[type="range"]::-moz-range-track {
 input[type="range"]::-moz-range-progress {
   height: var(--range-thickness);
   border-radius: calc(var(--range-thickness) / 2);
-  background: var(--color-primary);
+  background: var(--player-muted);
 }
 
 /* Firefox 滑块同样始终透明，仅保留抓取区域 */
@@ -224,7 +225,8 @@ input[type="range"]::-moz-range-thumb {
   gap: clamp(4px, 1.5vw, var(--spacing-md));
 }
 
-/* 圆形图标按钮：尺寸随视口流式缩放，图标字体跟随按钮尺寸 */
+/* 圆形图标按钮：尺寸随视口流式缩放，图标字体跟随按钮尺寸。
+   播放控制不使用主色，与标题同一主文字色 */
 .controls-row .player-btn {
   --player-btn-size: clamp(40px, 11vw, 56px);
   display: inline-flex;
@@ -235,6 +237,8 @@ input[type="range"]::-moz-range-thumb {
   padding: 0;
   border-radius: 50%;
   font-size: calc(var(--player-btn-size) * 0.38);
+  /* 与进度条、音量条共用同一个半透明色 */
+  color: var(--player-muted);
 }
 
 .controls-row .player-btn-main {
@@ -351,14 +355,14 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .song:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
 }
 
 .song.playing {
-  /* 当前播放项：主色淡染的半透明底，与全站材质一致 */
+  /* 当前播放项：中性半透明底 + 主文字色，不使用主色 */
   background: var(--nav-item-active);
   font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
 /* 队列右侧拖动排序把手 */
@@ -383,7 +387,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .drag-handle:hover {
-  color: var(--color-primary);
+  color: var(--color-text-primary);
   background: var(--surface-3);
 }
 
@@ -399,10 +403,10 @@ input[type="range"]::-moz-range-thumb {
   will-change: transform;
 }
 
-/* 拖动占位符：半透明底 + 主色虚线，深浅主题通用 */
+/* 拖动占位符：半透明底 + 中性虚线，深浅主题通用 */
 .song.drag-placeholder {
   background: var(--nav-item-active);
-  border: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--color-text-tertiary) 60%, transparent);
   height: 41px;
   box-sizing: border-box;
 }
@@ -467,17 +471,22 @@ input[type="range"]::-moz-range-thumb {
   display: block;
 }
 
-/* 竖屏歌词为整屏视图：底部胶囊仍然显示，但不为它预留高度，
-   浮层铺到屏幕底部，胶囊悬浮在歌词之上（毛玻璃可透出歌词） */
+/* 竖屏歌词为整屏视图：浮层铺到屏幕底部，胶囊隐藏 */
 @media (orientation: portrait) {
   body.lyrics-open #lyricsContainer {
     bottom: 0;
   }
 
-  /* 竖屏打开歌词时隐藏被遮挡的元素和底部胶囊 */
+  /* 竖屏打开歌词不再叠一层毛玻璃：容器透明、去掉背景与模糊，
+     界面元素全部让位，只保留歌词与右上角的切换按钮 */
+  #page-player.lyrics-on #lyricsContainer {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  #page-player.lyrics-on .player-panel > *:not(#lyricsContainer),
   #page-player.lyrics-on #albumCover,
-  #page-player.lyrics-on #progressSection,
-  #page-player.lyrics-on .controls-row,
   #page-player.lyrics-on #player-page-queue,
   body.lyrics-open .navbar {
     display: none;
@@ -497,7 +506,8 @@ input[type="range"]::-moz-range-thumb {
   background: var(--surface-2);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  color: var(--color-primary);
+  /* 与「音量：」标签同一配色（次级文字色），不使用主色 */
+  color: var(--color-text-secondary);
   cursor: pointer;
   z-index: var(--navbar-z-index);
   font-size: var(--font-size-sm);
@@ -509,7 +519,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #coverLyricToggle:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
   outline-offset: 2px;
 }
 
@@ -546,8 +556,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .lyric-line-container.active-line {
-  /* 半透明程度由 --lyric-active-opacity 统一控制（css/variables.css） */
-  opacity: var(--lyric-active-opacity, 0.6);
+  /* 当前行不再整体降透明度：未唱到的字与其它行共用 --lyric-unsung，
+     保证三种状态（已播放的非当前行 / 未播放的非当前行 / 当前行未播放的字）同色 */
   /* 当前行持续放大（非弹跳）：成为当前行时经 transform 过渡平滑放大到此值并保持，
      换行后失去 .active-line 再平滑恢复原始尺寸 */
   transform: scale(1.08);

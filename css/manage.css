@@ -39,18 +39,7 @@
   margin-left: auto;
 }
 
-/* 功能按钮类：背景与其他按钮同为半透明底，仅以前景色区分语义 */
-.btn-danger {
-  color: var(--color-danger);
-}
-
-.btn-warning {
-  color: var(--color-warning);
-}
-
-.btn-success {
-  color: var(--color-success);
-}
+/* 功能按钮类：文字保持中性，语义色只落在图标上（见 base.css） */
 
 /* 已选择 / 已缓存 状态行（容器内的一行，自身不再带底色）：全选 + 计数，右侧排序 */
 .manage-info {
@@ -81,6 +70,7 @@
   height: 14px;
   transform: scale(0);
   transition: transform .22s cubic-bezier(.34, 1.56, .64, 1);
+  /* 与普通勾选框一致：勾号为主色蓝 */
   background-color: var(--color-primary);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 8.6 6.2 12.2 13.4 4.6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 8.6 6.2 12.2 13.4 4.6'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -114,6 +104,11 @@
   margin-bottom: 0;
   padding: 0;
   background: transparent;
+}
+
+/* 排序下拉露在外面的文字与「刷新」等按钮文字同一透明度 */
+.manage-info .sort-bar .select-trigger {
+  color: var(--color-text-secondary);
 }
 
 /* ========== 歌曲列表（扁平） ========== */
@@ -191,7 +186,22 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* 状态文字保持中性，语义色只落在图标上 */
+.cache-status {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cache-status .icon {
+  font-size: 16px;
+  margin-right: var(--spacing-xs);
+}
+
 .cache-status.cached {
+  color: var(--color-text-secondary);
+}
+
+.cache-status.cached .icon {
   color: var(--color-success);
 }
 
@@ -237,7 +247,8 @@
 
 .progress-bar-fill {
   height: 100%;
-  background: var(--color-success);
+  /* 与播放器进度条/音量条共用同一个半透明填充色 */
+  background: var(--player-muted);
   width: 0%;
   transition: width var(--transition-smooth);
 }
@@ -304,7 +315,7 @@
 }
 
 #dialogSongList label:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-text-tertiary);
 }
 
 /* 对话框底部按钮：靠右排列 */

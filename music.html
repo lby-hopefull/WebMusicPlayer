@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#2196F3">
+<meta name="theme-color" content="#ffffff">
 <title>音乐播放器</title>
 
 <!-- 图标：全局 SVG sprite，直接内联在 body 开头的 ICONS 标记块里，
@@ -27,7 +27,6 @@
 <!-- 全部脚本加 defer：并行下载、按此处的声明顺序执行，且都等到 DOM 解析完成之后才运行。
      依赖顺序由这里显式声明，init.js 也不必再自行等待 DOMContentLoaded。 -->
 <script defer src="js/jsmediatags.min.js"></script>
-<script defer src="js/color-thief.min.js"></script>
 <script defer src="js/app.js"></script>
 <script defer src="js/animate.js"></script>
 <script defer src="js/db.js"></script>
@@ -47,12 +46,10 @@
 </head>
 <body>
 
-<!-- 背景动态色斑：关键色由 js/ambience.js 从封面提取后写入 CSS 变量。
+<!-- 背景网点渐变：颜色由 js/ambience.js 从封面提取后画进画布。
      无封面时带 is-empty，背景保持主题底色。 -->
 <div id="ambient" class="is-empty" aria-hidden="true">
-  <span class="blob"></span>
-  <span class="blob"></span>
-  <span class="blob"></span>
+  <canvas id="ambientCanvas"></canvas>
 </div>
 
 <!-- ICONS:START -->
@@ -131,9 +128,9 @@
           <div class="play-mode-section">
             <label for="playMode">播放模式：</label>
             <select id="playMode" aria-label="播放模式">
-              <option value="sequential">顺序</option>
-              <option value="loop">单曲循环</option>
-              <option value="random" selected>随机</option>
+              <option value="sequential" data-icon="music-note-list">顺序</option>
+              <option value="loop" data-icon="arrow-repeat">单曲循环</option>
+              <option value="random" data-icon="shuffle" selected>随机</option>
             </select>
           </div>
           <div class="controls-buttons">
@@ -283,7 +280,7 @@
       <div class="settings-section-content">
         <div class="manage-toolbar">
           <div class="manage-actions">
-            <button id="refreshListBtn" type="button">
+            <button id="refreshListBtn" type="button" class="btn-primary">
               <svg class="icon" aria-hidden="true"><use href="#arrow-repeat"/></svg>
               刷新
             </button>
@@ -292,7 +289,7 @@
               添加文件夹
             </button>
             <input type="file" id="localFolderInput" webkitdirectory directory multiple style="display:none;">
-            <button id="downloadSelectedBtn" type="button">
+            <button id="downloadSelectedBtn" type="button" class="btn-primary">
               <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
               下载选中
             </button>

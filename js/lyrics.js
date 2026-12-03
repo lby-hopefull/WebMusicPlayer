@@ -715,12 +715,20 @@ function jumpToLyric(index) {
 
 // ========== 歌词高亮（rAF 驱动 + 二分查找 + 增量更新） ==========
 // 某一行内的填充进度，取值 0~1
+// 用 smootherstep 缓动：起止速度为 0，字与字、词与词交界处不会出现速度突变，
+// 填充一开始慢慢加速、临近结尾再减速，而不是匀速直冲。
+function easeFillProgress(p) {
+  return p * p * p * (p * (p * 6 - 15) + 10);
+}
+
 function wordFill(word, ct) {
   const span = word.endTime - word.startTime;
   // 前后时间戳相同（或倒挂）时无可插值区间，到达该时刻即整字点亮
   if (!(span > 0)) return ct >= word.startTime ? 1 : 0;
   const p = (ct - word.startTime) / span;
-  return p <= 0 ? 0 : (p >= 1 ? 1 : p);
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  return easeFillProgress(p);
 }
 
 // 在单调递增的时间轴上找出「最后一个已开始的歌词行」，标准二分，O(log n)
@@ -962,4 +970,30 @@ if (lyricsBoxForResize && typeof ResizeObserver === 'function') {
       alignLyricsToActive();
     }
   }).observe(lyricsBoxForResize, { box: 'border-box' });
+}
+
+// ========== 后台标签页恢复 ==========
+// 歌词视图在后台标签页停留较长一段时间后，浏览器会丢弃合成层；回来时带
+// content-visibility 与滤镜的歌词行有概率停在「已跳过」的旧状态，表现为某几行
+// 空白，只有关掉歌词再打开才恢复。页面重新可见时做一次等价的重建：瞬时隐藏再
+// 显示容器（丢弃旧布局与合成结果，行重新判定 content-visibility），随后把视图
+// 对齐到当前播放行。整段在同一任务内完成，不会真正绘制出隐藏的那一帧。
+// 由 init.js 的 visibilitychange 处理在摘掉 html.tab-idle 之后调用，保证测量到
+// 的是恢复可见后的真实尺寸。
+function refreshLyricsAfterVisible() {
+  const box = document.getElementById('lyricsContainer');
+  const page = document.getElementById('page-player');
+  if (!box || !page || !page.classList.contains('lyrics-on')) return;
+  if (!lyricRows.length || box.clientHeight <= 0) return;
+
+  box.style.display = 'none';
+  void box.offsetHeight;   // 强制丢弃旧布局，被跳过的行才会重新判定
+  box.style.display = '';
+
+  exitLyricBrowse();
+  updateLyricHighlight();   // 后台期间播放可能已走过若干行，先同步高亮
+  // 恢复时直接到位：取消换行滑入动画，只保留最终布局位置
+  lyricScrollAnims.forEach(a => a.cancel());
+  lyricScrollAnims = [];
+  alignLyricsToActive();
 }
