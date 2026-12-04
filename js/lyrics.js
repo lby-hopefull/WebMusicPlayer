@@ -661,7 +661,7 @@ function renderLyrics() {
         });
 
         textContainer.appendChild(group);
-        words.push({ wrapper: group, chars, startTime: w.startTime, endTime: w.endTime, lastFill: -1 });
+        words.push({ wrapper: group, chars, charStart: 0, startTime: w.startTime, endTime: w.endTime });
       });
     } else {
       const div = document.createElement('div');
@@ -684,7 +684,7 @@ function renderLyrics() {
     }
 
     frag.appendChild(row);
-    lyricRows.push({ el: row, lineEl, translateEl, words });
+    lyricRows.push({ el: row, lineEl, translateEl, words, fillKeys: buildFillKeys(words) });
   });
 
   box.appendChild(frag);
@@ -714,21 +714,75 @@ function jumpToLyric(index) {
 }
 
 // ========== 歌词高亮（rAF 驱动 + 二分查找 + 增量更新） ==========
-// 某一行内的填充进度，取值 0~1
-// 用 smootherstep 缓动：起止速度为 0，字与字、词与词交界处不会出现速度突变，
-// 填充一开始慢慢加速、临近结尾再减速，而不是匀速直冲。
-function easeFillProgress(p) {
-  return p * p * p * (p * (p * 6 - 15) + 10);
+// 行内填充用「字符位置」表示：0 = 行首，N = 行尾（N 为本行字符数）。
+// 以每个字/词的起止时间为关键点做单调三次 Hermite 插值（Fritsch–Carlson）：
+//  - 关键点处位置与真实时间严格对齐，拖动/跳转不会错位；
+//  - 位置曲线一阶连续，字与字之间速度平滑过渡（有加速度），不会突变；
+//  - 首尾关键点的斜率直接取相邻割线，因此行首不加速、行末不减速。
+function buildFillKeys(words) {
+  const ts = [];
+  const ys = [];
+  let cum = 0;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const n = w.chars.length;
+    const start = w.startTime;
+    if (i === 0) {
+      ts.push(start); ys.push(0);
+    } else if (start > ts[ts.length - 1]) {
+      // 词间留白：位置保持不变，形成一段速度为 0 的平段
+      ts.push(start); ys.push(cum);
+    }
+    let end = w.endTime > start ? w.endTime : start + 0.001;
+    // 时间戳偶有重叠/倒挂，强制单调递增，保证插值可求
+    if (end <= ts[ts.length - 1]) end = ts[ts.length - 1] + 0.001;
+    w.charStart = cum;
+    cum += n;
+    ts.push(end); ys.push(cum);
+  }
+  return { ts, ys, ms: buildMonotoneSlopes(ts, ys) };
 }
 
-function wordFill(word, ct) {
-  const span = word.endTime - word.startTime;
-  // 前后时间戳相同（或倒挂）时无可插值区间，到达该时刻即整字点亮
-  if (!(span > 0)) return ct >= word.startTime ? 1 : 0;
-  const p = (ct - word.startTime) / span;
-  if (p <= 0) return 0;
-  if (p >= 1) return 1;
-  return easeFillProgress(p);
+// Fritsch–Carlson 单调斜率：保证位置只增不减，且关键点处速度连续
+function buildMonotoneSlopes(ts, ys) {
+  const n = ts.length;
+  const ms = new Array(n).fill(0);
+  if (n < 2) return ms;
+  const d = new Array(n - 1);
+  for (let i = 0; i < n - 1; i++) {
+    const h = ts[i + 1] - ts[i];
+    d[i] = h > 0 ? (ys[i + 1] - ys[i]) / h : 0;
+  }
+  // 首尾直接用相邻割线：不做「零速度」处理，行首不加速、行末不减速
+  ms[0] = d[0];
+  ms[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) { ms[i] = 0; continue; }
+    let m = (d[i - 1] + d[i]) / 2;
+    const lim = 3 * Math.min(Math.abs(d[i - 1]), Math.abs(d[i]));
+    if (Math.abs(m) > lim) m = (m > 0 ? 1 : -1) * lim;
+    ms[i] = m;
+  }
+  return ms;
+}
+
+// 求某一时刻行内已填充到的字符位置（0 ~ N）
+function lineFillPos(row, ct) {
+  const k = row.fillKeys;
+  if (!k || !k.ts.length) return 0;
+  const ts = k.ts, ys = k.ys, ms = k.ms;
+  const last = ts.length - 1;
+  if (ct <= ts[0]) return ys[0];
+  if (ct >= ts[last]) return ys[last];
+  let i = 0;
+  while (i < last - 1 && ct > ts[i + 1]) i++;
+  const h = ts[i + 1] - ts[i];
+  const s = (ct - ts[i]) / h;
+  const s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * ys[i]
+    + (s3 - 2 * s2 + s) * h * ms[i]
+    + (-2 * s3 + 3 * s2) * ys[i + 1]
+    + (s3 - s2) * h * ms[i + 1];
 }
 
 // 在单调递增的时间轴上找出「最后一个已开始的歌词行」，标准二分，O(log n)
@@ -751,38 +805,37 @@ function findWordIndex(row, ct) {
   return wi;
 }
 
-// 写入 CSS 变量驱动填充；取值未变化时不改动样式，避免多余的样式重算
-function setWordFill(row, idx, fill) {
-  const w = row.words[idx];
-  if (!w) return;
-  const v = fill <= 0 ? 0 : (fill >= 1 ? 1 : fill);
-  if (w.lastFill === v) return;
-  w.lastFill = v;
-
-  // 一个词含 N 个字符时，把词的时长等分成 N 份：第 i 个字符在词内进度达到
-  // (i+1)/N 时刚好唱完。这样每个字符各有自己的高亮与上浮时间段，
-  // 不会再出现「一个词里的几个字同时点亮、整词一起上浮」。
-  const n = w.chars.length;
-  for (let i = 0; i < n; i++) {
-    const c = w.chars[i];
-    const cv = v <= 0 ? 0 : (v >= 1 ? 1 : Math.max(0, Math.min(1, v * n - i)));
-    if (c.lastFill === cv) continue;
-    c.lastFill = cv;
-    c.wrapper.style.setProperty('--fill', cv);
-    c.wrapper.classList.toggle('char-complete', cv >= 1);
-    // 上浮不再逐帧写位移：字符开始唱时加一次类，剩下交给 CSS 过渡插值。
-    // 过渡时长由 --char-duration 经 clamp(下限, 本字符时长, 上限) 得到，
-    // 缓动曲线让长字也平滑落位，而不是靠 rAF 每帧写极小的位移量。
-    const started = cv > 0;
-    if (c.started !== started) {
-      c.started = started;
-      c.wrapper.classList.toggle('word-started', started);
-    }
+// 写入单个字符的填充值；取值未变化时不改动样式，避免多余的样式重算
+function setCharFill(c, value) {
+  const cv = value <= 0 ? 0 : (value >= 1 ? 1 : value);
+  if (c.lastFill === cv) return;
+  c.lastFill = cv;
+  c.wrapper.style.setProperty('--fill', cv);
+  c.wrapper.classList.toggle('char-complete', cv >= 1);
+  // 上浮不再逐帧写位移：字符开始唱时加一次类，剩下交给 CSS 过渡插值。
+  // 过渡时长由 --char-duration 经 clamp(下限, 本字符时长, 上限) 得到，
+  // 缓动曲线让长字也平滑落位，而不是靠 rAF 每帧写极小的位移量。
+  const started = cv > 0;
+  if (c.started !== started) {
+    c.started = started;
+    c.wrapper.classList.toggle('word-started', started);
   }
 }
 
+// 整体设定某个词内所有字符（只用于 0/1 的重置与定格）
+function setWordFill(row, idx, fill) {
+  const w = row.words[idx];
+  if (!w) return;
+  for (let i = 0; i < w.chars.length; i++) setCharFill(w.chars[i], fill);
+}
+
 function setLineFill(row, ct) {
-  for (let i = 0; i < row.words.length; i++) setWordFill(row, i, wordFill(row.words[i], ct));
+  if (!row.fillKeys) return;
+  const pos = lineFillPos(row, ct);
+  for (let i = 0; i < row.words.length; i++) {
+    const w = row.words[i];
+    for (let j = 0; j < w.chars.length; j++) setCharFill(w.chars[j], pos - (w.charStart + j));
+  }
 }
 
 // 回退或跳转之后，清除其后所有行残留的高亮状态
@@ -880,7 +933,12 @@ function updateLyricHighlight() {
     setWordFill(row, activeWordIdx, 1);      // 正常推进：上一个字定格为满格
   }
   activeWordIdx = wi;
-  if (wi >= 0) setWordFill(row, wi, wordFill(row.words[wi], ct));
+  if (wi >= 0) {
+    // 只推进当前词：位置曲线保证词边界处正好落在整数位置，其它字无需重算
+    const pos = lineFillPos(row, ct);
+    const w = row.words[wi];
+    for (let j = 0; j < w.chars.length; j++) setCharFill(w.chars[j], pos - (w.charStart + j));
+  }
 }
 
 // ---- rAF 循环：仅在播放时运行，页面隐藏时由浏览器自动暂停 ----
